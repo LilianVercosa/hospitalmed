@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quanto realmente sobra na sua clínica · Lilian Verçosa</title>
+<title>Diagnóstico Financeiro da Clínica | Verçosa Contabilidade</title>
 <meta name="description" content="Em cerca de 1 minuto, descubra a margem de lucro de verdade da sua clínica e se você pode estar pagando imposto demais.">
 <meta property="og:title" content="Sua clínica fatura bem. Mas quanto realmente sobra?">
 <meta property="og:description" content="Calcule a margem de lucro de verdade da sua clínica em cerca de 1 minuto.">
@@ -222,7 +222,7 @@
 <div class="screen visible" id="screen-hero">
   <div class="author-bar on-dark">
     <span class="brand-logo logo-white" role="img" aria-label="Verçosa Contabilidade e Inteligência Fiscal"></span>
-    <span class="event-tag">HospitalMed</span>
+    <span class="event-tag">Diagnóstico financeiro</span>
   </div>
   <div class="hero-grid">
     <div class="hero-left">
@@ -248,7 +248,7 @@
 <div class="screen light-screen" id="screen-lead">
   <div class="author-bar on-light">
     <span class="brand-logo logo-black" role="img" aria-label="Verçosa Contabilidade e Inteligência Fiscal"></span>
-    <span class="event-tag">HospitalMed</span>
+    <span class="event-tag">Diagnóstico financeiro</span>
   </div>
   <div class="wrap narrow">
     <span class="eyebrow">Antes de calcular</span>
@@ -300,7 +300,7 @@
 <div class="screen light-screen" id="screen-form">
   <div class="author-bar on-light">
     <span class="brand-logo logo-black" role="img" aria-label="Verçosa Contabilidade e Inteligência Fiscal"></span>
-    <span class="event-tag">HospitalMed</span>
+    <span class="event-tag">Diagnóstico financeiro</span>
   </div>
   <div class="wrap">
     <button class="back-link" id="back-to-lead" type="button">← Voltar</button>
@@ -353,7 +353,7 @@
 <div class="screen light-screen" id="screen-result">
   <div class="author-bar on-light">
     <span class="brand-logo logo-black" role="img" aria-label="Verçosa Contabilidade e Inteligência Fiscal"></span>
-    <span class="event-tag">HospitalMed</span>
+    <span class="event-tag">Diagnóstico financeiro</span>
   </div>
   <div class="wrap">
     <span class="eyebrow">Resultado</span>
@@ -387,14 +387,14 @@
 <div class="screen light-screen" id="screen-final">
   <div class="author-bar on-light">
     <span class="brand-logo logo-black" role="img" aria-label="Verçosa Contabilidade e Inteligência Fiscal"></span>
-    <span class="event-tag">HospitalMed</span>
+    <span class="event-tag">Diagnóstico financeiro</span>
   </div>
   <div class="wrap">
     <span class="eyebrow">Recebido</span>
     <h2 class="final-title" id="final-title">Recebido!</h2>
     <div class="stand-box">
-      <p class="stand-title">Você está na HospitalMed?</p>
-      <p class="stand-text">Passa no stand da Verçosa e mostra essa tela pra nossa equipe. A gente olha o seu resultado com você agora mesmo.</p>
+      <p class="stand-title">Quer entender melhor o resultado?</p>
+      <p class="stand-text">Converse com a equipe da Verçosa para avaliar os números da sua clínica e identificar os próximos passos.</p>
     </div>
     <p class="final-lead">Já anotei o seu resultado. Em breve eu (ou minha equipe) te chamo no WhatsApp pra explicar o que esse número significa e qual é o próximo passo.</p>
 
@@ -683,9 +683,9 @@ $('see-final-btn').addEventListener('click', () => {
   const m = lastResult ? pct(lastResult.margem) : '';
   let waText;
   if (isClinicOwner()){
-    waText = `Oi, meu nome é ${firstName}. Fiz a calculadora da Verçosa na HospitalMed (margem de ${m}) e quero entender melhor esse resultado.`;
+    waText = `Oi, meu nome é ${firstName}. Fiz o Diagnóstico Financeiro da Clínica da Verçosa (margem de ${m}) e quero entender melhor esse resultado.`;
   } else {
-    waText = `Oi, meu nome é ${firstName}, sou contador(a)/consultor(a). Fiz a calculadora da Verçosa na HospitalMed com uma clínica cliente (margem de ${m}) e quero entender melhor esse resultado.`;
+    waText = `Oi, meu nome é ${firstName}, sou contador(a)/consultor(a). Fiz o Diagnóstico Financeiro da Clínica da Verçosa com uma clínica cliente (margem de ${m}) e quero entender melhor esse resultado.`;
   }
   $('whatsapp-link').href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(waText);
 
