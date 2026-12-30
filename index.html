@@ -527,7 +527,7 @@ $('lead-next').addEventListener('click', () => {
 
   // Cria o lead no Kommo já aqui, mesmo que a pessoa desista antes de terminar
   leadRequest = sendToKommo({ step:'lead', name:lead.name, phone:lead.phone, segment:lead.segment, contab:lead.contab })
-    .then(data => { if (data){ lead.id = data.leadId; lead.token = data.token; } return data; });
+    .then(data => { if (data){ lead.id = data.leadId; lead.token = data.token; window.vercosaLeadConfirmed?.(data.leadId); } return data; });
 
   track('Lead');
   applySegmentCopy();
@@ -669,9 +669,10 @@ $('calc-btn').addEventListener('click', () => {
     name:lead.name, phone:lead.phone, segment:lead.segment, contab:lead.contab,
     leadId:lead.id, token:lead.token,
     result:lastResult
-  })).then(data => { if (data && !lead.id){ lead.id = data.leadId; lead.token = data.token; } });
+  })).then(data => { if (data && !lead.id){ lead.id = data.leadId; lead.token = data.token; window.vercosaLeadConfirmed?.(data.leadId); } });
 
   track('CompleteRegistration');
+  window.vercosaTrack?.('tool_complete');
   goTo('screen-result');
 });
 
@@ -702,6 +703,95 @@ $('restart').addEventListener('click', () => {
   lastResult = null;
   goTo('screen-hero');
 });
+</script>
+
+<script data-surface="hospitalmed">
+(() => {
+  "use strict";
+  const id = 'G-JG1YZ1F775', key = 'vercosa_analytics_consent_v1';
+  const settings = document.currentScript?.dataset || {};
+  const surface = settings.surface || 'site';
+  const allowedTools = new Set(['hospitalmed','checkup-tributario-2027','calculadora-lucro-real']);
+  const tool = allowedTools.has(surface) ? surface : 'site';
+  let choice = null, started = false, pageview = false;
+  try { choice = localStorage.getItem(key); } catch (_) {}
+  const safeUrl = () => {
+    const u = new URL(location.href), v = new URL(u.origin + u.pathname);
+    for (const k of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']) {
+      const value=u.searchParams.get(k);
+      if (value && /^[a-z0-9_-]{1,80}$/i.test(value) && !/\d{7,}/.test(value)) v.searchParams.set(k,value);
+    }
+    return v.href;
+  };
+  const referrer = () => { try { return document.referrer ? new URL(document.referrer).origin+'/' : ''; } catch (_) { return ''; } };
+  const consent = (v) => {
+    choice=v;
+    try { localStorage.setItem(key,v); } catch (_) {}
+    window['ga-disable-'+id] = v !== 'yes';
+    if(v==='yes'){
+      if(!started){
+        started=true;
+        window.dataLayer=window.dataLayer||[];
+        window.gtag=window.gtag||function(){ window.dataLayer.push(arguments); };
+        window.gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+        window.gtag('js',new Date());
+        window.gtag('consent','update',{analytics_storage:'granted'});
+        window.gtag('config',id,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:safeUrl(),page_referrer:referrer()});
+        const tag=document.createElement('script');tag.async=true;tag.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.append(tag);
+      } else window.gtag('consent','update',{analytics_storage:'granted'});
+      if(!pageview){pageview=true;window.gtag('event','page_view',{page_location:safeUrl(),page_referrer:referrer(),page_title:document.title,tool_id:tool});}
+    } else {
+      if(started) window.gtag('consent','update',{analytics_storage:'denied'});
+      for(const part of document.cookie.split(';')){
+        const name=part.split('=')[0].trim();
+        if(/^_ga(?:_|$)/.test(name)) {
+          document.cookie=name+'=; Max-Age=0; path=/';
+          document.cookie=name+'=; Max-Age=0; path=/; domain='+location.hostname;
+        }
+      }
+    }
+  };
+  window.vercosaTrack=(name,details={})=>{
+    if(choice!=='yes'||!started||typeof window.gtag!=='function')return;
+    const allowed=new Set(['vercosa_tool_click','contact_click','generate_lead','tool_start','tool_complete']);
+    if(!allowed.has(name))return;
+    const params={tool_id:allowedTools.has(details.tool_id)?details.tool_id:tool,page_location:safeUrl(),page_referrer:referrer()};
+    if(['inicio','central'].includes(details.tool_position))params.tool_position=details.tool_position;
+    if(name==='contact_click')params.contact_method='whatsapp';
+    if(name==='generate_lead')params.lead_source=tool;
+    window.gtag('event',name,params);
+  };
+  const createUi=()=>{
+    const style=document.createElement('style');style.textContent=`
+      .vc-analytics-dialog{position:fixed;bottom:18px;left:18px;width:min(440px,calc(100vw - 36px));z-index:10000;background:#fff;color:#151515;padding:19px 20px;border:1px solid #ddd;border-radius:10px;box-shadow:0 8px 32px #0003;font:14px/1.45 Arial,sans-serif}
+      .vc-analytics-dialog[hidden]{display:none}.vc-analytics-dialog strong{font-size:16px;display:block;margin-bottom:5px}.vc-analytics-dialog p{margin:0 0 13px;color:#343434}.vc-analytics-dialog .vc-actions{display:flex;gap:8px;flex-wrap:wrap}
+      .vc-analytics-dialog button{font:700 13px Arial,sans-serif;border:1px solid #161616;background:#fff;color:#161616;padding:10px 14px;border-radius:5px;cursor:pointer}
+      .vc-analytics-dialog button:first-child{background:#b30000;border-color:#b30000;color:#fff}
+      .vc-analytics-preferences{font:13px Arial,sans-serif;background:transparent;color:inherit;text-decoration:underline;border:0;padding:6px 0;cursor:pointer}
+      .vc-analytics-floating{position:fixed;bottom:6px;right:10px;background:#fff;color:#333;border-radius:4px;padding:6px;z-index:999;font-size:12px;box-shadow:0 1px 5px #0002}
+      @media(max-width:480px){.vc-analytics-dialog{bottom:32px;padding:14px 15px}}
+    `;document.head.append(style);
+    const panel=document.createElement('section');panel.className='vc-analytics-dialog';panel.setAttribute('aria-label','Preferências de estatísticas');panel.hidden=choice==='yes'||choice==='no';
+    panel.innerHTML='<strong>Preferências de estatísticas</strong><p>Usamos Google Analytics para entender os acessos e melhorar a experiência. A medição é opcional e não recebe os dados que você informa nos formulários. Você pode alterar sua escolha a qualquer momento.</p><div class="vc-actions"><button type="button">Aceitar estatísticas</button><button type="button">Não aceitar</button></div>';
+    const btns=panel.querySelectorAll('button');
+    btns[0].addEventListener('click',()=>{consent('yes');panel.hidden=true;});
+    btns[1].addEventListener('click',()=>{consent('no');panel.hidden=true;});
+    document.body.append(panel);
+    const pref=document.createElement('button');pref.type='button';pref.className='vc-analytics-preferences';pref.textContent='Preferências de estatísticas';pref.addEventListener('click',()=>{panel.hidden=false;btns[0].focus();});
+    const footer=document.querySelector('footer .wrap')||document.querySelector('footer');
+    if(footer){footer.append(pref);}else{pref.classList.add('vc-analytics-floating');document.body.append(pref);}
+    if(choice==='yes')consent('yes');else window['ga-disable-'+id]=true;
+    document.addEventListener('click',e=>{
+      const a=e.target.closest('a[href]');
+      if(!a)return;
+      if(a.dataset.toolId)window.vercosaTrack('vercosa_tool_click',{tool_id:a.dataset.toolId,tool_position:a.dataset.toolPosition});
+      else if(a.href.startsWith('https://wa.me/')||a.href.startsWith('https://api.whatsapp.com/'))window.vercosaTrack('contact_click');
+    });
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',createUi,{once:true});else createUi();
+})();
+
+;(() => { const seen = new Set(); window.vercosaLeadConfirmed = (id) => { if(!id || seen.has(String(id))) return; seen.add(String(id)); window.vercosaTrack?.('generate_lead'); }; document.addEventListener('click', e => { if(e.target.closest('#start-btn')) window.vercosaTrack?.('tool_start'); }); })();
 </script>
 </body>
 </html>
